@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uni Bites - Food Delivery</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FF6B35',
+                        secondary: '#F7931E',
+                        accent: '#FFE66D'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .slide-up { animation: slideUp 0.3s ease-out; }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .bounce-in { animation: bounceIn 0.6s ease-out; }
+        @keyframes bounceIn { 
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                        <span class="text-white font-bold text-lg">U</span>
+                    </div>
+                    <h1 class="text-2xl font-bold text-gray-900">Uni Bites</h1>
+                </div>
+                
+                <nav class="hidden md:flex space-x-8">
+                    <button onclick="showSection('restaurants')" class="nav-btn text-gray-700 hover:text-primary font-medium transition-colors">Restaurants</button>
+                    <button onclick="showSection('orders')" class="nav-btn text-gray-700 hover:text-primary font-medium transition-colors">My Orders</button>
+                    <button onclick="showSection('profile')" class="nav-btn text-gray-700 hover:text-primary font-medium transition-colors">Profile</button>
+                </nav>
+
+                <div class="flex items-center space-x-4">
+                    <button onclick="toggleCart()" class="relative p-2 text-gray-700 hover:text-primary transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 6M7 13l-1.5 6m0 0h9m-9 0h9"></path>
+                        </svg>
+                        <span id="cart-count" class="absolute -top-1 -right-1 bg-primary text-white text-xs rounded-full w-5 h-5 flex items-center justify-center hidden">0</span>
+                    </button>
+                    <button onclick="showSection('auth')" id="auth-btn" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-orange-600 transition-colors font-medium">Sign In</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Hero Section -->
+        <section id="hero-section" class="text-center mb-12 fade-in">
+            <h2 class="text-4xl md:text-6xl font-bold text-gray-900 mb-4">
+                Campus cravings, <span class="text-primary">delivered fast</span>
+            </h2>
+            <p class="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+                Order from local favorites and get authentic Kenyan meals delivered right to your dorm
+            </p>
+            <button onclick="showSection('restaurants')" class="bg-primary text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-orange-600 transition-all transform hover:scale-105">
+                Order Now
+            </button>
+        </section>
+
+        <!-- Restaurants Section -->
+        <section id="restaurants-section" class="hidden">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-900">Popular Restaurants</h2>
+                <div class="flex space-x-2">
+                    <button onclick="filterRestaurants('all')" class="filter-btn bg-primary text-white px-4 py-2 rounded-lg font-medium">All</button>
+                    <button onclick="filterRestaurants('kenyan')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-medium hover:bg-gray-300">Kenyan</button>
+                    <button onclick="filterRestaurants('pizza')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-medium hover:bg-gray-300">Pizza</button>
+                    <button onclick="filterRestaurants('burger')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-medium hover:bg-gray-300">Burgers</button>
+                    <button onclick="filterRestaurants('asian')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-medium hover:bg-gray-300">Asian</button>
+                    <button onclick="filterRestaurants('cafe')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-medium hover:bg-gray-300">Cafe</button>
+                </div>
+            </div>
+            
+            <div id="restaurants-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Restaurants will be populated here -->
+            </div>
+        </section>
+
+        <!-- Restaurant Detail Section -->
+        <section id="restaurant-detail" class="hidden">
+            <button onclick="showSection('restaurants')" class="mb-6 flex items-center text-primary hover:text-orange-600 font-medium">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                </svg>
+                Back to Restaurants
+            </button>
+            <div id="restaurant-info" class="mb-8">
+                <!-- Restaurant info will be populated here -->
+            </div>
+            <div id="menu-items" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Menu items will be populated here -->
+            </div>
+        </section>
+
+        <!-- Orders Section -->
+        <section id="orders-section" class="hidden">
+            <h2 class="text-3xl font-bold text-gray-900 mb-8">My Orders</h2>
+            <div id="orders-list" class="space-y-4">
+                <!-- Orders will be populated here -->
+            </div>
+        </section>
+
+        <!-- Profile Section -->
+        <section id="profile-section" class="hidden">
+            <h2 class="text-3xl font-bold text-gray-900 mb-8">Profile</h2>
+            <div class="bg-white rounded-xl shadow-sm p-6 max-w-md">
+                <div class="text-center mb-6">
+                    <div class="w-20 h-20 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-white text-2xl font-bold" id="profile-initial">U</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900" id="profile-name">Guest User</h3>
+                    <p class="text-gray-600" id="profile-email">guest@example.com</p>
+                </div>
+                <button onclick="logout()" class="w-full bg-red-500 text-white py-2 rounded-lg hover:bg-red-600 transition-colors">
+                    Sign Out
+                </button>
+            </div>
+        </section>
+
+        <!-- Auth Section -->
+        <section id="auth-section" class="hidden">
+            <div class="max-w-md mx-auto bg-white rounded-xl shadow-sm p-8">
+                <h2 class="text-2xl font-bold text-center text-gray-900 mb-8">Welcome to Uni Bites</h2>
+                
+                <div id="login-form">
+                    <form onsubmit="handleLogin(event)">
+                        <div class="mb-4">
+                            <label class="block text-gray-700 font-medium mb-2">Email</label>
+                            <input type="email" id="login-email" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" required>
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-medium mb-2">Password</label>
+                            <input type="password" id="login-password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" required>
+                        </div>
+                        <button type="submit" class="w-full bg-primary text-white py-3 rounded-lg font-semibold hover:bg-orange-600 transition-colors">
+                            Sign In
+                        </button>
+                    </form>
+                    <p class="text-center mt-4 text-gray-600">
+                        Don't have an account? 
+                        <button onclick="showSignup()" class="text-primary hover:text-orange-600 font-medium">Sign up</button>
+                    </p>
+                </div>
+
+                <div id="signup-form" class="hidden">
+                    <form onsubmit="handleSignup(event)">
+                        <div class="mb-4">
+                            <label class="block text-gray-700 font-medium mb-2">Name</label>
+                            <input type="text" id="signup-name" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 font-medium mb-2">Email</label>
+                            <input type="email" id="signup-email" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" required>
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-medium mb-2">Password</label>
+                            <input type="password" id="signup-password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" required>
+                        </div>
+                        <button type="submit" class="w-full bg-primary text-white py-3 rounded-lg font-semibold hover:bg-orange-600 transition-colors">
+                            Create Account
+                        </button>
+                    </form>
+                    <p class="text-center mt-4 text-gray-600">
+                        Already have an account? 
+                        <button onclick="showLogin()" class="text-primary hover:text-orange-600 font-medium">Sign in</button>
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-sidebar" class="fixed inset-y-0 right-0 w-96 bg-white shadow-xl transform translate-x-full transition-transform duration-300 z-50">
+        <div class="flex flex-col h-full">
+            <div class="flex items-center justify-between p-6 border-b">
+                <h3 class="text-xl font-semibold">Your Cart</h3>
+                <button onclick="toggleCart()" class="text-gray-500 hover:text-gray-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <div id="cart-items" class="flex-1 overflow-y-auto p-6">
+                <div id="empty-cart" class="text-center text-gray-500 mt-20">
+                    <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 6M7 13l-1.5 6m0 0h9m-9 0h9"></path>
+                    </svg>
+                    <p>Your cart is empty</p>
+                </div>
+                <div id="cart-content" class="hidden space-y-4">
+                    <!-- Cart items will be populated here -->
+                </div>
+            </div>
+            
+            <div id="cart-footer" class="hidden border-t p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-lg font-semibold">Total:</span>
+                    <span id="cart-total" class="text-xl font-bold text-primary">$0.00</span>
+                </div>
+                <button onclick="checkout()" class="w-full bg-primary text-white py-3 rounded-lg font-semibold hover:bg-orange-600 transition-colors">
+                    Checkout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Overlay -->
+    <div id="cart-overlay" class="fixed inset-0 bg-black bg-opacity-50 hidden z-40" onclick="toggleCart()"></div>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-xl p-8 max-w-md mx-4 bounce-in">
+            <div class="text-center">
+                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-900 mb-2">Order Placed!</h3>
+                <p class="text-gray-600 mb-6">Your order has been successfully placed and will be delivered soon.</p>
+                <button onclick="closeSuccessModal()" class="bg-primary text-white px-6 py-2 rounded-lg hover:bg-orange-600 transition-colors">
+                    Continue Shopping
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <!-- Brand Section -->
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                            <span class="text-white font-bold text-lg">U</span>
+                        </div>
+                        <h3 class="text-2xl font-bold">Uni Bites</h3>
+                    </div>
+                    <p class="text-gray-400 mb-6 max-w-md">
+                        Your favorite campus food delivery app. Bringing authentic Kenyan flavors and international cuisine right to your dorm.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="https://facebook.com/unibites" target="_blank" rel="noopener noreferrer" 
+                           class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-primary transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                            </svg>
+                        </a>
+                        <a href="https://twitter.com/unibites" target="_blank" rel="noopener noreferrer" 
+                           class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-primary transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
+                            </svg>
+                        </a>
+                        <a href="https://instagram.com/unibites" target="_blank" rel="noopener noreferrer" 
+                           class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-primary transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 6.62 5.367 11.987 11.988 11.987c6.62 0 11.987-5.367 11.987-11.987C24.014 5.367 18.637.001 12.017.001zM8.449 16.988c-1.297 0-2.448-.49-3.323-1.297C4.198 14.895 3.708 13.744 3.708 12.447c0-1.297.49-2.448 1.297-3.323.875-.807 2.026-1.297 3.323-1.297s2.448.49 3.323 1.297c.807.875 1.297 2.026 1.297 3.323c0 1.297-.49 2.448-1.297 3.323-.875.807-2.026 1.297-3.323 1.297zm7.83-9.605c-.49 0-.875-.385-.875-.875s.385-.875.875-.875.875.385.875.875-.385.875-.875.875zm-4.262 1.297c-1.297 0-2.345 1.048-2.345 2.345s1.048 2.345 2.345 2.345 2.345-1.048 2.345-2.345-1.048-2.345-2.345-2.345z"/>
+                            </svg>
+                        </a>
+                        <a href="https://linkedin.com/company/unibites" target="_blank" rel="noopener noreferrer" 
+                           class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-primary transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+                            </svg>
+                        </a>
+                        <a href="https://tiktok.com/@unibites" target="_blank" rel="noopener noreferrer" 
+                           class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-primary transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/>
+                            </svg>
+                        </a>
+                        <a href="https://youtube.com/@unibites" target="_blank" rel="noopener noreferrer" 
+                           class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-primary transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                            </svg>
+                        </a>
+                        <a href="https://wa.me/254700000000" target="_blank" rel="noopener noreferrer" 
+                           class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-primary transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><button onclick="showSection('restaurants')" class="text-gray-400 hover:text-white transition-colors">Restaurants</button></li>
+                        <li><button onclick="showSection('orders')" class="text-gray-400 hover:text-white transition-colors">My Orders</button></li>
+                        <li><button onclick="showSection('profile')" class="text-gray-400 hover:text-white transition-colors">Profile</button></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Help & Support</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact Info -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Contact Us</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li>📧 hello@unibites.co.ke</li>
+                        <li>📞 +254 111717542</li>
+                        <li>📍 University Way, Nairobi</li>
+                        <li>🕒 24/7 Delivery</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Bottom Bar -->
+            <div class="border-t border-gray-800 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-gray-400 text-sm">
+                    © 2024 Uni Bites. All rights reserved. Made with ❤️ for students.
+                </p>
+                <div class="flex space-x-6 mt-4 md:mt-0">
+                    <a href="#" class="text-gray-400 hover:text-white text-sm transition-colors">Privacy Policy</a>
+                    <a href="#" class="text-gray-400 hover:text-white text-sm transition-colors">Terms of Service</a>
+                    <a href="#" class="text-gray-400 hover:text-white text-sm transition-colors">Cookie Policy</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // App State
+        let currentUser = null;
+        let currentSection = 'hero';
+        let cart = [];
+        let orders = [];
+        let currentRestaurant = null;
+
+        // Sample Data
+        const restaurants = [
+            {
+                id: 1,
+                name: "Mama Njeri's Kitchen",
+                desc: "Authentic Kenyan home-style cooking",
+                rating: 4.9,
+                img: "🍛",
+                category: "kenyan",
+                menu: [
+                    { id: "k1", name: "Ugali & Sukuma Wiki", price: 8.50, tag: "Traditional" },
+                    { id: "k2", name: "Nyama Choma (Grilled Meat)", price: 15.99, tag: "Popular" },
+                    { id: "k3", name: "Githeri (Maize & Beans)", price: 7.99, tag: "Vegetarian" },
+                    { id: "k4", name: "Chapati (3 pieces)", price: 4.50, tag: "Side" },
+                    { id: "k5", name: "Pilau Rice", price: 12.99, tag: "Chef's Special" }
+                ]
+            },
+            {
+                id: 2,
+                name: "Coastal Delights",
+                desc: "Fresh Swahili coastal cuisine",
+                rating: 4.8,
+                img: "🐟",
+                category: "kenyan",
+                menu: [
+                    { id: "c1", name: "Fish Curry & Rice", price: 14.99, tag: "Popular" },
+                    { id: "c2", name: "Coconut Rice (Wali wa Nazi)", price: 9.99, tag: "Traditional" },
+                    { id: "c3", name: "Samosas (6 pieces)", price: 6.99, tag: "Appetizer" },
+                    { id: "c4", name: "Bhajia (Potato Fritters)", price: 5.99, tag: "Side" },
+                    { id: "c5", name: "Biryani", price: 16.99, tag: "Chef's Special" }
+                ]
+            },
+            {
+                id: 3,
+                name: "Kikuyu Delicacies",
+                desc: "Traditional Central Kenya flavors",
+                rating: 4.7,
+                img: "🥔",
+                category: "kenyan",
+                menu: [
+                    { id: "kk1", name: "Mukimo (Mashed Mix)", price: 9.99, tag: "Traditional" },
+                    { id: "kk2", name: "Irio & Meat Stew", price: 13.99, tag: "Popular" },
+                    { id: "kk3", name: "Roasted Maize", price: 3.99, tag: "Snack" },
+                    { id: "kk4", name: "Mutura (Blood Sausage)", price: 7.99, tag: "Local Favorite" },
+                    { id: "kk5", name: "Arrowroots & Vegetables", price: 8.99, tag: "Vegetarian" }
+                ]
+            },
+            {
+                id: 4,
+                name: "Mario's Pizza Palace",
+                desc: "Authentic Italian pizza made with fresh ingredients",
+                rating: 4.8,
+                img: "🍕",
+                category: "pizza",
+                menu: [
+                    { id: "p1", name: "Margherita Pizza", price: 14.99, tag: "Vegetarian" },
+                    { id: "p2", name: "Pepperoni Pizza", price: 16.99, tag: "Popular" },
+                    { id: "p3", name: "Supreme Pizza", price: 19.99, tag: "Chef's Special" },
+                    { id: "p4", name: "Garlic Bread", price: 6.99, tag: "Side" }
+                ]
+            },
+            {
+                id: 5,
+                name: "Burger Junction",
+                desc: "Gourmet burgers and crispy fries",
+                rating: 4.6,
+                img: "🍔",
+                category: "burger",
+                menu: [
+                    { id: "b1", name: "Classic Cheeseburger", price: 12.99, tag: "Popular" },
+                    { id: "b2", name: "BBQ Bacon Burger", price: 15.99, tag: "Chef's Special" },
+                    { id: "b3", name: "Veggie Burger", price: 11.99, tag: "Vegetarian" },
+                    { id: "b4", name: "Loaded Fries", price: 7.99, tag: "Side" }
+                ]
+            },
+            {
+                id: 6,
+                name: "Dragon Wok",
+                desc: "Fresh Asian cuisine and sushi",
+                rating: 4.7,
+                img: "🥢",
+                category: "asian",
+                menu: [
+                    { id: "a1", name: "Chicken Teriyaki", price: 13.99, tag: "Popular" },
+                    { id: "a2", name: "Beef Lo Mein", price: 14.99, tag: "Chef's Special" },
+                    { id: "a3", name: "Vegetable Fried Rice", price: 10.99, tag: "Vegetarian" },
+                    { id: "a4", name: "Spring Rolls", price: 5.99, tag: "Appetizer" }
+                ]
+            },
+            {
+                id: 7,
+                name: "Nyama Mama Delta",
+                desc: "Modern Kenyan cuisine with a twist",
+                rating: 4.8,
+                img: "🍖",
+                category: "kenyan",
+                menu: [
+                    { id: "nm1", name: "Goat Ribs & Ugali", price: 18.99, tag: "Signature" },
+                    { id: "nm2", name: "Beef Stew & Rice", price: 14.99, tag: "Popular" },
+                    { id: "nm3", name: "Chicken Wings (Spicy)", price: 12.99, tag: "Chef's Special" },
+                    { id: "nm4", name: "Vegetable Samosas", price: 6.99, tag: "Appetizer" },
+                    { id: "nm5", name: "Masala Chips", price: 8.99, tag: "Side" }
+                ]
+            },
+            {
+                id: 8,
+                name: "Java House Express",
+                desc: "Coffee, pastries and quick bites",
+                rating: 4.6,
+                img: "☕",
+                category: "cafe",
+                menu: [
+                    { id: "jh1", name: "Chicken Wrap", price: 9.99, tag: "Popular" },
+                    { id: "jh2", name: "Club Sandwich", price: 11.99, tag: "Classic" },
+                    { id: "jh3", name: "Cappuccino & Croissant", price: 7.99, tag: "Breakfast" },
+                    { id: "jh4", name: "Beef Burger & Fries", price: 13.99, tag: "Combo" },
+                    { id: "jh5", name: "Chocolate Cake Slice", price: 5.99, tag: "Dessert" }
+                ]
+            }
+        ];
+
+        // Initialize App
+        function init() {
+            loadRestaurants();
+            updateCartUI();
+            
+            // Check for saved user
+            const savedUser = localStorage.getItem('uniBitesUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                updateAuthUI();
+            }
+
+            // Load saved cart
+            const savedCart = localStorage.getItem('uniBitesCart');
+            if (savedCart) {
+                cart = JSON.parse(savedCart);
+                updateCartUI();
+            }
+
+            // Load saved orders
+            const savedOrders = localStorage.getItem('uniBitesOrders');
+            if (savedOrders) {
+                orders = JSON.parse(savedOrders);
+            }
+        }
+
+        // Navigation
+        function showSection(section) {
+            // Hide all sections
+            document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+            
+            // Show target section
+            const targetSection = document.getElementById(section + '-section') || document.getElementById(section);
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+                targetSection.classList.add('fade-in');
+            }
+
+            // Update nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-primary');
+                btn.classList.add('text-gray-700');
+            });
+
+            currentSection = section;
+
+            // Special handling for different sections
+            if (section === 'restaurants') {
+                loadRestaurants();
+            } else if (section === 'orders') {
+                loadOrders();
+            }
+        }
+
+        // Restaurant Functions
+        function loadRestaurants() {
+            const grid = document.getElementById('restaurants-grid');
+            grid.innerHTML = restaurants.map(restaurant => `
+                <div class="restaurant-card bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow cursor-pointer" 
+                     onclick="showRestaurant(${restaurant.id})" data-category="${restaurant.category}">
+                    <div class="p-6">
+                        <div class="text-6xl mb-4 text-center">${restaurant.img}</div>
+                        <h3 class="text-xl font-semibold text-gray-900 mb-2">${restaurant.name}</h3>
+                        <p class="text-gray-600 mb-3">${restaurant.desc}</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <span class="text-yellow-400">⭐</span>
+                                <span class="ml-1 font-medium">${restaurant.rating}</span>
+                            </div>
+                            <span class="text-primary font-medium">View Menu →</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterRestaurants(category) {
+            const cards = document.querySelectorAll('.restaurant-card');
+            const buttons = document.querySelectorAll('.filter-btn');
+
+            // Update button styles
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-primary', 'text-white');
+                btn.classList.add('bg-gray-200', 'text-gray-700');
+            });
+            event.target.classList.remove('bg-gray-200', 'text-gray-700');
+            event.target.classList.add('bg-primary', 'text-white');
+
+            // Filter cards
+            cards.forEach(card => {
+                if (category === 'all' || card.dataset.category === category) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function showRestaurant(id) {
+            currentRestaurant = restaurants.find(r => r.id === id);
+            if (!currentRestaurant) return;
+
+            // Update restaurant info
+            document.getElementById('restaurant-info').innerHTML = `
+                <div class="bg-white rounded-xl shadow-sm p-8">
+                    <div class="flex items-center space-x-6">
+                        <div class="text-8xl">${currentRestaurant.img}</div>
+                        <div>
+                            <h1 class="text-3xl font-bold text-gray-900 mb-2">${currentRestaurant.name}</h1>
+                            <p class="text-gray-600 text-lg mb-3">${currentRestaurant.desc}</p>
+                            <div class="flex items-center">
+                                <span class="text-yellow-400 text-xl">⭐</span>
+                                <span class="ml-2 text-lg font-medium">${currentRestaurant.rating}</span>
+                                <span class="ml-2 text-gray-500">• 25-35 min delivery</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Update menu items
+            document.getElementById('menu-items').innerHTML = currentRestaurant.menu.map(item => `
+                <div class="bg-white rounded-xl shadow-sm p-6 hover:shadow-md transition-shadow">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-900 mb-2">${item.name}</h3>
+                            <span class="inline-block bg-primary bg-opacity-10 text-primary px-3 py-1 rounded-full text-sm font-medium">
+                                ${item.tag}
+                            </span>
+                        </div>
+                        <span class="text-2xl font-bold text-primary">$${item.price}</span>
+                    </div>
+                    <button onclick="addToCart('${item.id}')" 
+                            class="w-full bg-primary text-white py-3 rounded-lg font-semibold hover:bg-orange-600 transition-colors">
+                        Add to Cart
+                    </button>
+                </div>
+            `).join('');
+
+            showSection('restaurant-detail');
+        }
+
+        // Cart Functions
+        function addToCart(itemId) {
+            if (!currentRestaurant) return;
+
+            const item = currentRestaurant.menu.find(i => i.id === itemId);
+            if (!item) return;
+
+            const existingItem = cart.find(i => i.id === itemId);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    ...item,
+                    restaurantName: currentRestaurant.name,
+                    quantity: 1
+                });
+            }
+
+            updateCartUI();
+            saveCart();
+
+            // Show success feedback
+            event.target.textContent = 'Added!';
+            event.target.classList.add('bg-green-500');
+            setTimeout(() => {
+                event.target.textContent = 'Add to Cart';
+                event.target.classList.remove('bg-green-500');
+            }, 1000);
+        }
+
+        function removeFromCart(itemId) {
+            cart = cart.filter(item => item.id !== itemId);
+            updateCartUI();
+            saveCart();
+        }
+
+        function updateQuantity(itemId, change) {
+            const item = cart.find(i => i.id === itemId);
+            if (!item) return;
+
+            item.quantity += change;
+            if (item.quantity <= 0) {
+                removeFromCart(itemId);
+            } else {
+                updateCartUI();
+                saveCart();
+            }
+        }
+
+        function updateCartUI() {
+            const cartCount = document.getElementById('cart-count');
+            const emptyCart = document.getElementById('empty-cart');
+            const cartContent = document.getElementById('cart-content');
+            const cartFooter = document.getElementById('cart-footer');
+            const cartTotal = document.getElementById('cart-total');
+
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+            // Update cart count
+            if (totalItems > 0) {
+                cartCount.textContent = totalItems;
+                cartCount.classList.remove('hidden');
+            } else {
+                cartCount.classList.add('hidden');
+            }
+
+            // Update cart content
+            if (cart.length === 0) {
+                emptyCart.classList.remove('hidden');
+                cartContent.classList.add('hidden');
+                cartFooter.classList.add('hidden');
+            } else {
+                emptyCart.classList.add('hidden');
+                cartContent.classList.remove('hidden');
+                cartFooter.classList.remove('hidden');
+
+                cartContent.innerHTML = cart.map(item => `
+                    <div class="flex items-center justify-between bg-gray-50 rounded-lg p-4">
+                        <div class="flex-1">
+                            <h4 class="font-medium text-gray-900">${item.name}</h4>
+                            <p class="text-sm text-gray-600">${item.restaurantName}</p>
+                            <p class="text-primary font-semibold">$${item.price}</p>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <button onclick="updateQuantity('${item.id}', -1)" 
+                                    class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center hover:bg-gray-300">
+                                -
+                            </button>
+                            <span class="font-medium">${item.quantity}</span>
+                            <button onclick="updateQuantity('${item.id}', 1)" 
+                                    class="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center hover:bg-orange-600">
+                                +
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+
+                cartTotal.textContent = `$${totalPrice.toFixed(2)}`;
+            }
+        }
+
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            const overlay = document.getElementById('cart-overlay');
+
+            if (sidebar.classList.contains('translate-x-full')) {
+                sidebar.classList.remove('translate-x-full');
+                overlay.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            } else {
+                sidebar.classList.add('translate-x-full');
+                overlay.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        function checkout() {
+            if (cart.length === 0) return;
+
+            const order = {
+                id: Date.now(),
+                items: [...cart],
+                total: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0),
+                status: 'Preparing',
+                timestamp: new Date().toISOString(),
+                estimatedDelivery: new Date(Date.now() + 30 * 60000).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+            };
+
+            orders.unshift(order);
+            cart = [];
+            
+            updateCartUI();
+            saveCart();
+            saveOrders();
+            toggleCart();
+            
+            document.getElementById('success-modal').classList.remove('hidden');
+        }
+
+        function closeSuccessModal() {
+            document.getElementById('success-modal').classList.add('hidden');
+            showSection('restaurants');
+        }
+
+        // Orders Functions
+        function loadOrders() {
+            const ordersList = document.getElementById('orders-list');
+            
+            if (orders.length === 0) {
+                ordersList.innerHTML = `
+                    <div class="text-center text-gray-500 py-12">
+                        <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                        </svg>
+                        <p>No orders yet</p>
+                        <button onclick="showSection('restaurants')" class="mt-4 text-primary hover:text-orange-600 font-medium">
+                            Start ordering →
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            ordersList.innerHTML = orders.map(order => `
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900">Order #${order.id}</h3>
+                            <p class="text-gray-600">${new Date(order.timestamp).toLocaleDateString()}</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="inline-block bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm font-medium">
+                                ${order.status}
+                            </span>
+                            <p class="text-sm text-gray-600 mt-1">ETA: ${order.estimatedDelivery}</p>
+                        </div>
+                    </div>
+                    <div class="space-y-2 mb-4">
+                        ${order.items.map(item => `
+                            <div class="flex justify-between text-sm">
+                                <span>${item.quantity}x ${item.name}</span>
+                                <span>$${(item.price * item.quantity).toFixed(2)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="border-t pt-4 flex justify-between items-center">
+                        <span class="font-semibold">Total: $${order.total.toFixed(2)}</span>
+                        <button onclick="reorder(${order.id})" class="text-primary hover:text-orange-600 font-medium">
+                            Reorder
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function reorder(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+
+            cart = [...order.items];
+            updateCartUI();
+            saveCart();
+            toggleCart();
+        }
+
+        // Auth Functions
+        function showLogin() {
+            document.getElementById('login-form').classList.remove('hidden');
+            document.getElementById('signup-form').classList.add('hidden');
+        }
+
+        function showSignup() {
+            document.getElementById('login-form').classList.add('hidden');
+            document.getElementById('signup-form').classList.remove('hidden');
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            // Demo login - in real app, this would validate against backend
+            currentUser = {
+                name: email.split('@')[0],
+                email: email
+            };
+
+            localStorage.setItem('uniEatsUser', JSON.stringify(currentUser));
+            updateAuthUI();
+            showSection('restaurants');
+        }
+
+        function handleSignup(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('signup-name').value;
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+
+            // Demo signup - in real app, this would create account on backend
+            currentUser = { name, email };
+
+            localStorage.setItem('uniEatsUser', JSON.stringify(currentUser));
+            updateAuthUI();
+            showSection('restaurants');
+        }
+
+        function updateAuthUI() {
+            const authBtn = document.getElementById('auth-btn');
+            const profileName = document.getElementById('profile-name');
+            const profileEmail = document.getElementById('profile-email');
+            const profileInitial = document.getElementById('profile-initial');
+
+            if (currentUser) {
+                authBtn.textContent = currentUser.name;
+                authBtn.onclick = () => showSection('profile');
+                
+                profileName.textContent = currentUser.name;
+                profileEmail.textContent = currentUser.email;
+                profileInitial.textContent = currentUser.name.charAt(0).toUpperCase();
+            } else {
+                authBtn.textContent = 'Sign In';
+                authBtn.onclick = () => showSection('auth');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('uniEatsUser');
+            updateAuthUI();
+            showSection('hero');
+        }
+
+        // Storage Functions
+        function saveCart() {
+            localStorage.setItem('uniEatsCart', JSON.stringify(cart));
+        }
+
+        function saveOrders() {
+            localStorage.setItem('uniEatsOrders', JSON.stringify(orders));
+        }
+
+        // Initialize app when page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9820af9c036b593a',t:'MTc1ODM2NDYzMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
